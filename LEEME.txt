@@ -1,0 +1,83 @@
+NEXO · FRONTEND HTML, CSS Y JAVASCRIPT
+Entrega de referencia para conectar manualmente a la API Spring Boot.
+No requiere React, npm install, CDN ni compilación. No se modificó tu backend.
+
+INICIO RÁPIDO
+1. Extraer el ZIP en una carpeta independiente, por ejemplo:
+   C:\Users\crist\Documents\Plataformas educativas\frontend-nexo
+2. Aplicar manualmente backend-referencia/PASOS_CORS.txt al backend.
+3. Comprobar js/config.js. Por defecto: http://localhost:8080.
+4. Iniciar el backend.
+5. En la carpeta extraída abrir PowerShell y ejecutar:
+   python -m http.server 5500 --bind 127.0.0.1
+   Alternativa: py -m http.server 5500 --bind 127.0.0.1
+6. Abrir http://127.0.0.1:5500/ (o http://localhost:5500/).
+   No abrir index.html haciendo doble clic: file:// no sirve para esta app modular.
+
+VER EL DISEÑO SIN API
+http://127.0.0.1:5500/?demo=cliente#inicio
+http://127.0.0.1:5500/?demo=admin#inicio
+Estos modos usan datos ficticios, nunca llaman al backend y no guardan registros.
+Para conectarse realmente, abrir la URL sin ?demo=... e iniciar sesión.
+
+QUÉ CONTIENE
+- Registro e inicio de sesión.
+- Resumen con métricas derivadas de los registros cargados (sin fechas inventadas).
+- Catálogo, búsqueda, orden por precio/nombre y filtros por categoría.
+- Detalle de producto y categoría.
+- Creación de categorías y productos para ADMIN.
+- Carrito con cantidades, subtotal estimado y confirmación de pedido.
+- Mis pedidos; vista global y vista propia para ADMIN.
+- Detalle de pedido y búsqueda por ID.
+- Exportación CSV de los pedidos cargados.
+- Interfaz adaptable a escritorio y móvil.
+- Errores 400/401/403/404 y mensajes ProblemDetail.
+
+LOS 13 ENDPOINTS
+POST /api/auth/registro         Registro público.
+POST /api/auth/login            Inicio de sesión.
+GET  /api/categorias            Carga de catálogo/categorías.
+GET  /api/categorias/{id}       Botón Detalle en la vista Categorías.
+POST /api/categorias            Nueva categoría, solo ADMIN.
+GET  /api/productos             Catálogo completo.
+GET  /api/productos/{id}        Detalle de producto.
+GET  /api/productos/categoria/{categoriaId}  Filtro o explorar categoría.
+POST /api/productos             Nuevo producto, solo ADMIN.
+GET  /api/pedidos               Vista global de ADMIN.
+GET  /api/pedidos/mios          Vista del cliente o Solo míos de ADMIN.
+GET  /api/pedidos/{id}          Detalle o búsqueda por ID.
+POST /api/pedidos               Confirmación de carrito.
+
+SEGURIDAD Y SESIÓN
+JWT solo en memoria. Recargar o cerrar la pestaña requiere volver a entrar.
+No hay refresh token ni revocación del backend. Cerrar sesión borra la copia local.
+El cliente decodifica claims para dibujar la interfaz, no para validar la firma.
+El backend aplica los permisos y propiedad reales, incluso si se manipula el navegador.
+No se envía rol, usuarioId, clienteVip ni precios en la creación de pedidos.
+No se guardan contraseñas. El nombre de cuenta se representa con el correo del login,
+porque la API no tiene un endpoint /me.
+
+CONFIGURACIÓN
+js/config.js: URL del backend, moneda, localización y tiempo de espera.
+Moneda inicial COP: la API no informa la moneda; ajústala según tu negocio.
+Los importes de carrito son orientativos. El backend calcula los definitivos.
+La API actual no tiene fechas, estados de envío, imágenes o endpoint para modificar
+roles, editar/eliminar productos o recuperar contraseña: no se simulan esas acciones.
+Las ilustraciones de productos son SVG genéricos locales, no fotografías del producto.
+Esta versión presupone IDs dentro del rango entero seguro de JavaScript. Si necesitas
+IDs superiores a Number.MAX_SAFE_INTEGER, cambia el contrato del backend a IDs string.
+
+ARCHIVOS
+index.html: punto de entrada; js/app.js: vistas e interacción.
+css/styles.css y tokens.css: diseño; js/api.js: transporte y endpoints.
+js/session.js: JWT en memoria; js/demo.js: datos ficticios de solo lectura.
+backend-referencia/: archivos que tú debes aplicar al backend, no código ejecutado aquí.
+
+PRUEBAS OPCIONALES (Node.js, sin instalar paquetes)
+node --test tests/api.test.mjs
+Verifica los 13 contratos de llamada, sesión 401, 403 y errores.
+No sustituye la prueba real con tu backend después de configurar CORS.
+
+Para probar roles reales: registra cuentas CLIENTE, prepara ADMIN desde tu proceso
+controlado en PostgreSQL y vuelve a iniciar sesión después de cambiar el rol.
+Las operaciones normales crean datos en tu base; usa un entorno de desarrollo.
